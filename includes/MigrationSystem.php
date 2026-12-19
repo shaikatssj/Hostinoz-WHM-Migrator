@@ -24,8 +24,8 @@ class MigrationSystem {
         $ch = curl_init($url);
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_SSL_VERIFYPEER => false,
-            CURLOPT_SSL_VERIFYHOST => false,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
             CURLOPT_TIMEOUT => 180,
             CURLOPT_HTTPHEADER => [
                 "Authorization: whm {$user}:{$token}",
@@ -57,7 +57,7 @@ class MigrationSystem {
      * Send bulk password summary to the user AND admin.
      * $results = [['user' => 'foo', 'ok' => true, 'password' => 'abc'], ...]
      */
-    public static function sendBulkPasswordEmail(PDO $db, int $userId, array $results): void {
+    public static function sendBulkPasswordEmail(PDO $db, int $userId, array $results): void { return; // SECURITY: never email passwords
         $stmt = $db->query("SELECT key_name, key_value FROM settings WHERE key_name IN ('smtp_from', 'admin_email', 'smtp_enabled')");
         $settings = [];
         while ($row = $stmt->fetch()) $settings[$row['key_name']] = $row['key_value'];
