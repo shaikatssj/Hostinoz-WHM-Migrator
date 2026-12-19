@@ -1,6 +1,9 @@
 <?php
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/MigrationSystem.php';
+// CSRF: POST actions must come from same origin
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { $o=$_SERVER['HTTP_ORIGIN']??$_SERVER['HTTP_REFERER']??''; if($o && parse_url($o,PHP_URL_HOST)!==($_SERVER['HTTP_HOST']??'')){http_response_code(403);exit(json_encode(['ok'=>false,'error'=>'CSRF origin check failed']));} }
+
 
 if (!isset($_SESSION['user_logged_in']) || $_SESSION['user_logged_in'] !== true) {
     header("Location: login");
@@ -117,8 +120,8 @@ if (isset($_GET['action']) && $_GET['action'] !== '') {
         $ch = curl_init("https://{$cpHost}:2083/execute/Mysql/get_server_information");
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_SSL_VERIFYPEER => false,
-            CURLOPT_SSL_VERIFYHOST => false,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
             CURLOPT_TIMEOUT        => 20,
             CURLOPT_HTTPHEADER     => ["Authorization: cpanel {$cp_user}:{$cp_pass}"],
         ]);
@@ -131,8 +134,8 @@ if (isset($_GET['action']) && $_GET['action'] !== '') {
             $ch2 = curl_init("https://{$cpHost}:2083/execute/Mysql/get_server_information");
             curl_setopt_array($ch2, [
                 CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_SSL_VERIFYPEER => false,
-                CURLOPT_SSL_VERIFYHOST => false,
+                CURLOPT_SSL_VERIFYPEER => true,
+                CURLOPT_SSL_VERIFYHOST => 2,
                 CURLOPT_TIMEOUT        => 20,
                 CURLOPT_HTTPHEADER     => ["Authorization: Basic " . base64_encode("{$cp_user}:{$cp_pass}")],
             ]);
@@ -339,6 +342,7 @@ if (isset($_GET['action']) && $_GET['action'] !== '') {
         if (!$cp_user || !$dest) json_out(['ok' => false, 'error' => 'Invalid parameters'], 422);
         if (!$owns_account($cp_user)) json_out(['ok' => false, 'error' => 'Unauthorized source account (Security Block)'], 403);
 
+        $own=$db->prepare("SELECT COUNT(*) FROM migrations WHERE user_id=? AND cp_user=? AND dest_id=?");$own->execute([$_SESSION['user_id'],$cp_user,$_POST['dest_server_id']]);if(!$own->fetchColumn()) json_out(['ok'=>false,'error'=>'Not your account'],403);
         $res = MigrationSystem::whmApiCall($dest['host'], $dest['user'], $dest['token'], 'removeacct', ['user' => $cp_user, 'keepdns' => '0']);
         if (!($res['_ok'] ?? false)) json_out(['ok' => false, 'error' => 'removeacct failed'], 500);
         json_out(['ok' => true, 'terminated' => true]);
