@@ -1059,7 +1059,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>`;
         q('#pwdPlainText').value = plainText;
 
-        new bootstrap.Modal(document.getElementById('passwordModal')).show();
+        const _m=document.getElementById('passwordModal');_m.addEventListener('hidden.bs.modal',()=>{document.querySelectorAll('.modal-backdrop').forEach(e=>e.remove());document.body.classList.remove('modal-open');document.body.style.overflow='';},{once:true});bootstrap.Modal.getOrCreateInstance(_m).show();
     }
 
     function copyPasswords() {
@@ -1166,8 +1166,6 @@ document.addEventListener('DOMContentLoaded', () => {
 </div>
 <?php endif; ?>
 
-<?php require_once __DIR__ . '/footer.php'; ?>
-
 <!-- Password Summary Modal -->
 <div class="modal fade" id="passwordModal" tabindex="-1" aria-labelledby="passwordModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
@@ -1193,3 +1191,5 @@ document.addEventListener('DOMContentLoaded', () => {
     </div>
 </div>
 
+
+<?php require_once __DIR__ . '/footer.php'; ?>
