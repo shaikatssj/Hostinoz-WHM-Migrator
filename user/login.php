@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($user && in_array($user['role'], ['user', 'reseller']) && password_verify($password, $user['password'])) {
             $_SESSION['user_logged_in'] = true;
-            $_SESSION['user_id'] = $user['id'];
+            session_regenerate_id(true); $_SESSION['user_id'] = $user['id'];
             header("Location: index");
             exit;
         } else {
