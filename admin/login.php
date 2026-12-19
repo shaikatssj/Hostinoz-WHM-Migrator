@@ -33,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($user && $user['role'] === 'admin' && password_verify($password, $user['password'])) {
             $_SESSION['admin_logged_in'] = true;
-            $_SESSION['admin_id'] = $user['id'];
+            session_regenerate_id(true); $_SESSION['admin_id'] = $user['id'];
             header("Location: index");
             exit;
         } else {
