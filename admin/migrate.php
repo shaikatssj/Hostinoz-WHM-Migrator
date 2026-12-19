@@ -1,6 +1,9 @@
 <?php
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/MigrationSystem.php';
+// CSRF: POST actions must come from same origin
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { $o=$_SERVER['HTTP_ORIGIN']??$_SERVER['HTTP_REFERER']??''; if($o && parse_url($o,PHP_URL_HOST)!==($_SERVER['HTTP_HOST']??'')){http_response_code(403);exit(json_encode(['ok'=>false,'error'=>'CSRF origin check failed']));} }
+
 
 if (!isset($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== true) {
     header("Location: login"); exit;
